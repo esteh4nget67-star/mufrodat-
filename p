@@ -430,6 +430,13 @@
       const word = pool[Math.floor(Math.random() * pool.length)];
       const wrong = MUFRODAT_DB.filter(item => item.id !== word.id);
       const options = [word, ...wrong.sort(() => Math.random() - .5).slice(0, 3)].sort(() => Math.random() - .5);
+      if (racer.bot) {
+        window.setTimeout(() => {
+          if (!gameRunning || !racers.includes(racer) || racer.step + 1 !== step) return;
+          resolveQuiz(racer, step, word, Math.random() < .88);
+        }, 600);
+        return;
+      }
       currentQuestion = { racer, step, word, options };
       $("quiz-title").textContent = `📝 Kuis Mufrodat — ${racer.name}`;
       $("quiz-step").textContent = `Langkah ${step}`;
@@ -441,13 +448,6 @@
       document.querySelectorAll("[data-answer]").forEach(button => button.addEventListener("click", () => answerQuiz(Number(button.dataset.answer))));
       $("quiz-overlay").classList.remove("hidden");
       activeQuiz = racer;
-      if (racer.bot) {
-        window.setTimeout(() => {
-          if (!currentQuestion || currentQuestion.racer !== racer) return;
-          const answer = Math.random() < .88 ? currentQuestion.options.findIndex(item => item === currentQuestion.word) : (currentQuestion.options.findIndex(item => item !== currentQuestion.word));
-          answerQuiz(answer);
-        }, 600);
-      }
     }
     function answerQuiz(index) {
       if (!currentQuestion) return;
@@ -455,9 +455,12 @@
       const correct = options[index] === word;
       currentQuestion = null; activeQuiz = null;
       $("quiz-overlay").classList.add("hidden");
+      resolveQuiz(racer, step, word, correct);
+    }
+    function resolveQuiz(racer, step, word, correct) {
       if (correct) {
         racer.correct++;
-        setToast(`Benar! ${word.ar} berarti “${word.id}”. ${racer.name} maju ke langkah ${step}.`, "good");
+        setToast(racer.bot ? `${racer.name} menjawab kuis dengan benar dan maju ke langkah ${step}.` : `Benar! ${word.ar} berarti “${word.id}”. ${racer.name} maju ke langkah ${step}.`, "good");
         advanceRunner(racer, step);
       } else {
         racer.lockUntil = Date.now() + 3000;
