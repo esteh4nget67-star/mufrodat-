@@ -29,7 +29,7 @@
     .title-main { font-size: clamp(32px, 5vw, 44px); font-weight: 800; letter-spacing: -1px; margin: 0 0 8px; color: var(--teal-dark); }
     .title-desc { margin: 0 0 20px; font-size: 14.5px; line-height: 1.55; color: var(--muted); }
     .field-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
-    .seg-group { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; background: #EFE7D6; border-radius: 14px; margin-bottom: 16px; }
+    .seg-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 6px; padding: 5px; background: #EFE7D6; border-radius: 14px; margin-bottom: 16px; }
     .seg-btn { padding: 10px 12px; border-radius: 10px; font-size: 13.5px; font-weight: 700; background: transparent; color: var(--ink); }
     .seg-btn.active { background: var(--teal); color: white; }
     .cat-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
@@ -41,6 +41,8 @@
     .btn-secondary { padding: 14px 18px; border-radius: 14px; background: #0f5c5c1a; color: var(--teal); font-size: 14px; font-weight: 700; }
     .btn-secondary:hover { background: #0f5c5c2e; }
     .title-hint { margin-top: 16px; font-size: 12px; color: var(--muted); text-align: center; }
+    .difficulty-toggle { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; padding: 10px 12px; background: #EFE7D6; border-radius: 12px; font-size: 13px; font-weight: 700; }
+    .difficulty-toggle input { accent-color: var(--danger); width: 18px; height: 18px; }
 
     #screen-game { min-height: 100vh; display: flex; flex-direction: column; background: linear-gradient(180deg, #DFF0EE, #FBF6EC 52%, #C97D45); }
     .hud-bar { min-height: 56px; padding: 0 16px; background: var(--teal); color: var(--cream); border-bottom: 2px solid var(--teal-dark); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -119,6 +121,7 @@
     .table-wrap { overflow-x: auto; }
     .podium { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; align-items: end; margin-bottom: 16px; }
     .podium-step { border-radius: 12px 12px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 6px; font-weight: 800; text-align: center; }
+    .team-result { margin: 0 0 14px; padding: 12px; border-radius: 12px; background: #FFFBEB; color: #78350F; font-weight: 800; text-align: center; }
     .dict-tools { display: flex; gap: 8px; margin: 10px 0; }
     .dict-tools input { flex: 1; min-width: 0; border: 1.5px solid #0f5c5c38; border-radius: 10px; padding: 10px 12px; font: inherit; }
     .dict-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; max-height: 55vh; overflow-y: auto; margin-top: 12px; }
@@ -152,19 +155,22 @@
     <section class="title-card">
       <p class="title-arabic font-arabic" lang="ar" dir="rtl">مُفْرَدَاتٌ مَارَاثُون</p>
       <h1 class="title-main font-display">Mufrodat Maraton</h1>
-      <p class="title-desc">Lomba lari 4 peserta belajar kosakata bahasa Arab. Tebak mufrodat setiap 5 langkah (salah: tombol lari terkunci 3 detik) dan dapatkan item kejutan setiap 3 langkah menuju garis finis!</p>
+      <p class="title-desc">Lomba lari belajar kosakata bahasa Arab. Tebak mufrodat di titik kuis dan dapatkan item kejutan setiap 3 langkah menuju garis finis!</p>
       <div class="field-label">Mode Permainan</div>
       <div class="seg-group" role="group" aria-label="Mode permainan">
         <button class="seg-btn active" data-mode="solo" aria-pressed="true">1 Pemain + 3 Bot</button>
+        <button class="seg-btn" data-mode="duel" aria-pressed="false">1 vs 1 Lokal</button>
+        <button class="seg-btn" data-mode="teams" aria-pressed="false">2 vs 2 Lokal</button>
         <button class="seg-btn" data-mode="local" aria-pressed="false">4 Pemain Lokal</button>
       </div>
+      <label class="difficulty-toggle"><input id="hard-mode" type="checkbox" /> 🔥 Mode Sulit: kuis lebih sering, hukuman lebih lama, bot lebih cepat &amp; akurat</label>
       <div class="field-label"><span>Materi Mufrodat</span><label><input id="show-reading" type="checkbox" checked /> Tampilkan Cara Baca</label></div>
       <div class="cat-row" id="category-buttons" aria-label="Pilih kategori"></div>
       <div class="cta-row">
         <button class="btn-primary" id="start-game">▶ Mulai Lari</button>
         <button class="btn-secondary" id="open-dictionary-title">Kamus Mufrodat</button>
       </div>
-      <p class="title-hint">Solo: Spasi / klik LARI · Item: E · 4 Pemain: A / F / J / L · Finis: 30 langkah</p>
+      <p class="title-hint">Solo: Spasi / Item E · Lokal: Lari A/F/J/L, Item Q/W/O/P · Finis: 30 langkah</p>
     </section>
   </main>
 
@@ -180,7 +186,7 @@
     </header>
     <section class="arena">
       <div class="info-strip">
-        <div class="legend">📝 Kelipatan 5: Kuis Mufrodat &nbsp;|&nbsp; 🎁 Kelipatan 3: Peti Item</div>
+        <div class="legend" id="game-rules"></div>
         <div class="event-toast" id="event-toast" role="status" aria-live="polite">Siap... Bersedia... Lari!</div>
       </div>
       <div class="track-box">
@@ -208,9 +214,10 @@
     <div class="modal wide">
       <div class="modal-head"><h2 id="result-title">🏆 Hasil Akhir Maraton</h2><button class="close-btn" id="result-close" aria-label="Tutup hasil">✕</button></div>
       <div class="modal-body">
+        <p id="team-result" class="team-result hidden" role="status"></p>
         <div class="podium" id="podium"></div>
         <div class="table-wrap">
-          <table><thead><tr><th>Peringkat</th><th>Peserta</th><th>Langkah</th><th>Kuis Benar</th><th>Status</th></tr></thead><tbody id="results-body"></tbody></table>
+          <table><thead><tr><th>Peringkat</th><th>Peserta</th><th>Tim</th><th>Langkah</th><th>Kuis Benar</th><th>Status</th></tr></thead><tbody id="results-body"></tbody></table>
         </div>
         <div class="modal-actions">
           <button class="btn-secondary" id="export-results">Ekspor ke Spreadsheet</button>
@@ -279,25 +286,38 @@
     ];
 
     const FINISH = 30;
+    const ITEM_INTERVAL = 3;
     const COLORS = ["#0F766E", "#BE123C", "#4338CA", "#B45309"];
     const RUNNERS = [
-      { name: "Pemain 1", icon: "1", key: "A" },
-      { name: "Pemain 2", icon: "2", key: "F" },
-      { name: "Pemain 3", icon: "3", key: "J" },
-      { name: "Pemain 4", icon: "4", key: "L" }
+      { name: "Pemain 1", icon: "1", key: "A", itemKey: "Q" },
+      { name: "Pemain 2", icon: "2", key: "F", itemKey: "W" },
+      { name: "Pemain 3", icon: "3", key: "J", itemKey: "O" },
+      { name: "Pemain 4", icon: "4", key: "L", itemKey: "P" }
     ];
     const ITEM_TYPES = [
       { name: "Roket", icon: "🚀", description: "Maju 2 langkah", use: r => { r.step = Math.min(FINISH, r.step + 2); } },
       { name: "Perisai", icon: "🛡️", description: "Melindungi dari satu jebakan", use: r => { r.shield = true; } },
-      { name: "Jebakan", icon: "🪤", description: "Pemain lain terkunci 3 detik", use: (r, target) => { if (target) { if (target.shield) target.shield = false; else target.lockUntil = Date.now() + 3000; } } },
+      { name: "Jebakan", icon: "🪤", description: "Pemain lain terkunci sementara", use: (r, target) => { if (target) { if (target.shield) target.shield = false; else target.lockUntil = Date.now() + lockDuration(); } } },
       { name: "Lompatan", icon: "⚡", description: "Maju 1 langkah", use: r => { r.step = Math.min(FINISH, r.step + 1); } }
     ];
     const $ = id => document.getElementById(id);
-    let mode = "solo", selectedCategory = "Semua", showReading = true;
+    let mode = "solo", difficulty = "normal", selectedCategory = "Semua", showReading = true;
     let racers = [], activeQuiz = null, raceStartedAt = 0, clockTimer = 0, botTimer = 0, botTick = 0;
     let gameRunning = false, quizQueue = [], currentQuestion = null;
     const categories = ["Semua", ...new Set(MUFRODAT_DB.map(word => word.cat))];
 
+    function quizInterval() {
+      return difficulty === "hard" ? 3 : 5;
+    }
+    function lockDuration() {
+      return difficulty === "hard" ? 5000 : 3000;
+    }
+    function modeName() {
+      return ({ solo: "solo", duel: "1 vs 1 lokal", teams: "2 vs 2 lokal", local: "4 pemain lokal" })[mode];
+    }
+    function activeRunnerCount() {
+      return mode === "duel" ? 2 : RUNNERS.length;
+    }
     function filteredWords() {
       return selectedCategory === "Semua" ? MUFRODAT_DB : MUFRODAT_DB.filter(word => word.cat === selectedCategory);
     }
@@ -312,30 +332,33 @@
       ).join("");
     }
     function createRacers() {
-      return RUNNERS.map((runner, index) => ({
-        ...runner, index, step: 0, correct: 0, items: [], shield: false, lockUntil: 0, finishedAt: null, bot: mode === "solo" && index > 0
+      const count = activeRunnerCount();
+      return RUNNERS.slice(0, count).map((runner, index) => ({
+        ...runner, index, step: 0, correct: 0, items: [], shield: false, lockUntil: 0, finishedAt: null,
+        bot: mode === "solo" && index > 0, quizPending: false,
+        team: mode === "teams" ? (index < count / 2 ? "Tim A" : "Tim B") : ""
       }));
     }
     function renderRuler() {
       const ruler = $("ruler-inner");
       const marker = step => `${(step / FINISH) * 100}%`;
-      ruler.innerHTML = Array.from({ length: FINISH / 3 - 1 }, (_, i) => {
-        const step = (i + 1) * 3;
-        return `<span class="ruler-tick tick-item" style="left:${marker(step)}">🎁${step}</span>`;
-      }).join("") + Array.from({ length: FINISH / 5 }, (_, i) => {
-        const step = (i + 1) * 5;
-        return `<span class="ruler-tick tick-quiz" style="left:${marker(step)}">📝${step}</span>`;
-      }).join("") + `<span class="ruler-tick tick-finish" style="left:100%">FINIS</span>`;
+      ruler.innerHTML = Array.from({ length: FINISH - 1 }, (_, i) => i + 1).filter(step =>
+        step % ITEM_INTERVAL === 0 || step % quizInterval() === 0
+      ).map(step => {
+        const item = step % ITEM_INTERVAL === 0;
+        const quiz = step % quizInterval() === 0;
+        return `<span class="ruler-tick ${quiz ? "tick-quiz" : "tick-item"}" style="left:${marker(step)}">${quiz ? "📝" : ""}${item ? "🎁" : ""}${step}</span>`;
+      }).join("") + `<span class="ruler-tick tick-finish" style="left:100%">FINIS${FINISH % quizInterval() === 0 ? ` · 📝${FINISH}` : ""}</span>`;
     }
     function renderTrack() {
       $("lanes").innerHTML = racers.map(r => {
         const pct = Math.min(100, (r.step / FINISH) * 100);
         const lock = r.lockUntil > Date.now();
         const tickLines = Array.from({ length: FINISH - 1 }, (_, i) => i + 1).map(step =>
-          `<span class="grid-line ${step % 5 === 0 ? "quiz" : step % 3 === 0 ? "item" : ""}" style="left:${(step / FINISH) * 100}%"></span>`
+          `<span class="grid-line ${step % quizInterval() === 0 ? "quiz" : step % ITEM_INTERVAL === 0 ? "item" : ""}" style="left:${(step / FINISH) * 100}%"></span>`
         ).join("");
         return `<div class="lane">
-          <div class="lane-label"><div class="lane-name-row"><span class="runner-dot" style="background:${COLORS[r.index]}">${r.icon}</span><span class="lane-name">${r.name}</span></div><div class="lane-meta">${r.step}/${FINISH} langkah${r.bot ? " · Bot" : ""}</div></div>
+          <div class="lane-label"><div class="lane-name-row"><span class="runner-dot" style="background:${COLORS[r.index]}">${r.icon}</span><span class="lane-name">${r.name}</span></div><div class="lane-meta">${r.step}/${FINISH} langkah${r.bot ? " · Bot" : r.team ? ` · ${r.team}` : ""}</div></div>
           <div class="lane-strip"><div class="lane-inner">${tickLines}<div class="finish-tape"></div>
             <div class="lane-progress" style="width:${pct}%;background:${COLORS[r.index]}"></div>
             <div class="runner-token" style="left:${Math.max(0, Math.min(100, pct))}%"><div class="runner-avatar ${r.shield ? "shield" : ""} ${lock ? "locked" : ""}" style="background:${COLORS[r.index]}">${r.icon}${lock ? `<span class="lock-badge">🔒 ${Math.ceil((r.lockUntil - Date.now()) / 1000)}s</span>` : ""}${r.items.length ? `<span class="item-chip">${r.items[r.items.length - 1].icon}</span>` : ""}</div></div>
@@ -362,7 +385,7 @@
         $("dock").innerHTML = `<div class="dock-4p">${racers.map(r => {
           const item = r.items[r.items.length - 1];
           const locked = r.lockUntil > Date.now();
-          return `<div class="p-card"><div class="p-card-top"><span style="color:${COLORS[r.index]}">${r.name} · ${r.step}/${FINISH}</span><span>${r.key}</span></div><div class="p-card-btns"><button class="p-run-btn ${locked ? "locked" : ""}" data-run="${r.index}" style="background:${COLORS[r.index]}" ${!gameRunning || locked || r.step >= FINISH ? "disabled" : ""}>🏃 LARI${locked ? ` · ${Math.ceil((r.lockUntil - Date.now()) / 1000)}s` : ""}</button><button class="p-item-btn" data-item="${r.index}" title="${item ? `${item.name}: ${item.description}` : "Belum ada item"}" ${!gameRunning || !item ? "disabled" : ""}>${item ? item.icon : "🎒"}</button></div></div>`;
+          return `<div class="p-card"><div class="p-card-top"><span style="color:${COLORS[r.index]}">${r.name}${r.team ? ` · ${r.team}` : ""} · ${r.step}/${FINISH}</span><span>Lari ${r.key} · Item ${r.itemKey}</span></div><div class="p-card-btns"><button class="p-run-btn ${locked ? "locked" : ""}" data-run="${r.index}" style="background:${COLORS[r.index]}" ${!gameRunning || locked || r.step >= FINISH ? "disabled" : ""}>🏃 LARI${locked ? ` · ${Math.ceil((r.lockUntil - Date.now()) / 1000)}s` : ""}</button><button class="p-item-btn" data-item="${r.index}" title="${item ? `${item.name}: ${item.description}` : "Belum ada item"} · tekan ${r.itemKey}" aria-label="${item ? `Gunakan ${item.name}` : "Tas item kosong"} dengan tombol ${r.itemKey}" ${!gameRunning || !item ? "disabled" : ""}>${item ? item.icon : "🎒"}</button></div></div>`;
         }).join("")}</div>`;
         document.querySelectorAll("[data-run]").forEach(button => button.addEventListener("click", () => requestMove(racers[Number(button.dataset.run)])));
         document.querySelectorAll("[data-item]").forEach(button => button.addEventListener("click", () => useItem(racers[Number(button.dataset.item)])));
@@ -376,9 +399,10 @@
       $("screen-game").classList.remove("hidden");
       $("result-overlay").classList.add("hidden");
       renderRuler(); renderTrack();
-      setToast(mode === "solo" ? "Siap... Bersedia... Lari! Tekan Spasi untuk bergerak." : "Siap! Pemain bergerak dengan tombol A, F, J, dan L.");
+      $("game-rules").textContent = `📝 Kuis tiap ${quizInterval()} langkah${difficulty === "hard" ? ` (salah: terkunci ${lockDuration() / 1000} detik)` : ""}  |  🎁 Item tiap ${ITEM_INTERVAL} langkah`;
+      setToast(mode === "solo" ? "Siap... Bersedia... Lari! Tekan Spasi untuk bergerak." : `Siap! ${modeName()} — tombol gerak A/F/J/L, item Q/W/O/P.`);
       clockTimer = window.setInterval(updateElapsed, 100);
-      if (mode === "solo") botTimer = window.setInterval(moveBots, 700);
+      if (mode === "solo") botTimer = window.setInterval(moveBots, difficulty === "hard" ? 450 : 700);
     }
     function stopTimers() {
       window.clearInterval(clockTimer); window.clearInterval(botTimer);
@@ -390,13 +414,13 @@
       target.textContent = `${((Date.now() - raceStartedAt) / 1000).toFixed(1)}s`;
     }
     function requestMove(racer) {
-      if (!gameRunning || !racer || racer.step >= FINISH || activeQuiz) return;
+      if (!gameRunning || !racer || racer.step >= FINISH || racer.quizPending || activeQuiz) return;
       if (racer.lockUntil > Date.now()) {
         setToast(`${racer.name} masih terkunci. Tunggu ${Math.ceil((racer.lockUntil - Date.now()) / 1000)} detik.`, "bad");
         return;
       }
       const nextStep = racer.step + 1;
-      if (nextStep % 5 === 0) {
+      if (nextStep % quizInterval() === 0) {
         openQuiz(racer, nextStep);
         return;
       }
@@ -404,7 +428,7 @@
     }
     function advanceRunner(racer, step) {
       racer.step = Math.min(FINISH, step);
-      if (racer.step % 3 === 0 && racer.step > 0 && racer.step < FINISH) {
+      if (racer.step % ITEM_INTERVAL === 0 && racer.step > 0 && racer.step < FINISH) {
         const item = ITEM_TYPES[Math.floor(Math.random() * ITEM_TYPES.length)];
         racer.items.push(item);
         setToast(`${racer.name} menemukan ${item.icon} ${item.name}! ${item.description}.`, "good");
@@ -431,10 +455,12 @@
       const wrong = MUFRODAT_DB.filter(item => item.id !== word.id);
       const options = [word, ...wrong.sort(() => Math.random() - .5).slice(0, 3)].sort(() => Math.random() - .5);
       if (racer.bot) {
+        racer.quizPending = true;
         window.setTimeout(() => {
           if (!gameRunning || !racers.includes(racer) || racer.step + 1 !== step) return;
-          resolveQuiz(racer, step, word, Math.random() < .88);
-        }, 600);
+          racer.quizPending = false;
+          resolveQuiz(racer, step, word, Math.random() < (difficulty === "hard" ? .96 : .88));
+        }, difficulty === "hard" ? 500 : 600);
         return;
       }
       currentQuestion = { racer, step, word, options };
@@ -463,10 +489,10 @@
         setToast(racer.bot ? `${racer.name} menjawab kuis dengan benar dan maju ke langkah ${step}.` : `Benar! ${word.ar} berarti “${word.id}”. ${racer.name} maju ke langkah ${step}.`, "good");
         advanceRunner(racer, step);
       } else {
-        racer.lockUntil = Date.now() + 3000;
-        setToast(`Belum tepat. ${racer.name} terkunci selama 3 detik. Coba lagi setelahnya.`, "bad");
+        racer.lockUntil = Date.now() + lockDuration();
+        setToast(`Belum tepat. ${racer.name} terkunci selama ${lockDuration() / 1000} detik. Coba lagi setelahnya.`, "bad");
         renderTrack();
-        window.setTimeout(() => { if (gameRunning) renderTrack(); }, 3050);
+        window.setTimeout(() => { if (gameRunning) renderTrack(); }, lockDuration() + 50);
       }
     }
     function useItem(racer) {
@@ -474,6 +500,9 @@
       const item = racer.items.pop();
       const target = racers.filter(other => other !== racer && other.step < FINISH).sort((a, b) => a.step - b.step)[0];
       item.use(racer, target);
+      if (target && target.lockUntil > Date.now()) {
+        window.setTimeout(() => { if (gameRunning) renderTrack(); }, lockDuration() + 50);
+      }
       setToast(item.name === "Jebakan" && target ? `${racer.name} menggunakan Jebakan pada ${target.name}!` : `${racer.name} menggunakan ${item.icon} ${item.name}: ${item.description}.`, "good");
       if (racer.step >= FINISH) racer.finishedAt = Date.now();
       renderTrack();
@@ -483,6 +512,20 @@
       if (!gameRunning) return;
       gameRunning = false; stopTimers(); $("quiz-overlay").classList.add("hidden");
       const ranked = [...racers].sort((a, b) => a.finishedAt - b.finishedAt || b.step - a.step);
+      const teamResult = $("team-result");
+      teamResult.classList.toggle("hidden", mode !== "teams");
+      if (mode === "teams") {
+        const teamTimes = ["Tim A", "Tim B"].map(team => ({
+          name: team,
+          average: racers.filter(r => r.team === team).reduce((total, r) => total + r.finishedAt, 0) /
+            racers.filter(r => r.team === team).length
+        })).sort((a, b) => a.average - b.average);
+        const winner = teamTimes[0];
+        $("result-title").textContent = `🏆 ${winner.name} Menang!`;
+        teamResult.textContent = `${winner.name} menang dengan rata-rata waktu finis ${((winner.average - raceStartedAt) / 1000).toFixed(1)} detik.`;
+      } else {
+        $("result-title").textContent = "🏆 Hasil Akhir Maraton";
+      }
       const podiumOrder = ranked.slice(0, 3);
       $("podium").innerHTML = [podiumOrder[1], podiumOrder[0], podiumOrder[2]].filter(Boolean).map((r, i) => {
         const heights = [88, 112, 72];
@@ -490,7 +533,7 @@
         return `<div class="podium-step" style="height:${heights[i]}px;background:${["#E8D5A5", "#F5C451", "#D9A77E"][i]}"><span>${places[i] === 1 ? "🥇" : places[i] === 2 ? "🥈" : "🥉"}</span><span>${r.name}</span><small>${r.step} langkah</small></div>`;
       }).join("");
       $("results-body").innerHTML = ranked.map((r, i) =>
-        `<tr class="${i === 0 ? "winner-row" : ""}"><td>${i + 1}</td><td>${r.name}${r.bot ? " (Bot)" : ""}</td><td>${r.step}</td><td>${r.correct}</td><td>${r.step >= FINISH ? "Selesai" : "Belum finis"}</td></tr>`
+        `<tr class="${i === 0 ? "winner-row" : ""}"><td>${i + 1}</td><td>${r.name}${r.bot ? " (Bot)" : ""}</td><td>${r.team || "—"}</td><td>${r.step}</td><td>${r.correct}</td><td>${r.step >= FINISH ? "Selesai" : "Belum finis"}</td></tr>`
       ).join("");
       $("result-overlay").classList.remove("hidden");
     }
@@ -513,7 +556,7 @@
     }
     function exportResults() {
       const ranked = [...racers].sort((a, b) => b.step - a.step || b.correct - a.correct);
-      const rows = [["Peringkat", "Peserta", "Langkah", "Kuis Benar", "Status"], ...ranked.map((r, i) => [i + 1, r.name, r.step, r.correct, r.step >= FINISH ? "Selesai" : "Belum finis"])];
+      const rows = [["Peringkat", "Peserta", "Tim", "Langkah", "Kuis Benar", "Status"], ...ranked.map((r, i) => [i + 1, r.name, r.team || "", r.step, r.correct, r.step >= FINISH ? "Selesai" : "Belum finis"])];
       const csv = "\uFEFF" + rows.map(row => row.map(value => `"${String(value).replaceAll('"', '""')}"`).join(",")).join("\r\n");
       const link = document.createElement("a");
       link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
@@ -545,6 +588,9 @@
         item.setAttribute("aria-pressed", String(active));
       });
     }));
+    $("hard-mode").addEventListener("change", event => {
+      difficulty = event.target.checked ? "hard" : "normal";
+    });
     $("show-reading").addEventListener("change", event => { showReading = event.target.checked; });
     $("start-game").addEventListener("click", startGame);
     $("open-dictionary-title").addEventListener("click", openDictionary);
@@ -571,8 +617,11 @@
         if (event.code === "Space") { event.preventDefault(); requestMove(racers[0]); }
         if (event.key.toLowerCase() === "e") useItem(racers[0]);
       } else {
-        const racer = racers.find(item => item.key.toLowerCase() === event.key.toLowerCase());
+        const key = event.key.toLowerCase();
+        const racer = racers.find(item => item.key.toLowerCase() === key);
+        const itemRacer = racers.find(item => item.itemKey.toLowerCase() === key);
         if (racer) requestMove(racer);
+        else if (itemRacer) useItem(itemRacer);
       }
     });
   </script>
